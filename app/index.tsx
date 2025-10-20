@@ -38,7 +38,7 @@ export default  function HomeScreen() {
         );
         soundRef.current = sound;
       } catch (e) {
-        console.error("Error loading sound", e);
+        console.log("Error loading sound", e);
       }
     };
 
@@ -54,18 +54,18 @@ export default  function HomeScreen() {
           return { ...prevStatus, ...json };
         });
       } catch (e) {
-        console.error("Error fetching status", e);
+        console.log("Error fetching status", e);
       }
     }, 500);
 
     lockAsync(OrientationLock.LANDSCAPE).catch((e) => {
-      console.error("Error locking orientation", e);
+      console.log("Error locking orientation", e);
     });
 
     fetch(`${PI_IP}/reseed`).then(() => {
       console.log("Reseeded");
     }).catch((e) => {
-      console.error("Error reseeding", e);
+      console.log("Error reseeding", e);
     });
 
     return () => {
@@ -73,7 +73,7 @@ export default  function HomeScreen() {
       // Cleanup sound on unmount
       if (soundRef.current) {
         soundRef.current.unloadAsync().catch((e) => {
-          console.error("Error unloading sound", e);
+          console.log("Error unloading sound", e);
         });
       }
     };
@@ -89,7 +89,7 @@ export default  function HomeScreen() {
 
     const message = description || "Unable to load stream.";
     setWebViewError(message);
-    console.error("WebView network error", message);
+    console.log("WebView network error", message);
   }
 
   function handleRetry() {
@@ -102,7 +102,7 @@ export default  function HomeScreen() {
       setStatus({});
       setShowModal(false);
     } catch (e) {
-      console.error("Error resetting", e);
+      console.log("Error resetting", e);
     }
   }
 
@@ -125,6 +125,11 @@ export default  function HomeScreen() {
         onError={handleWebViewNetworkError}
         onHttpError={handleWebViewNetworkError}
       />
+
+      <View style={styles.pointsContainer}>
+        <Text style={styles.pointsLabel}>Points</Text>
+        <Text style={styles.pointsValue}>{status?.points ?? 0}</Text>
+      </View>
 
       <TouchableOpacity 
         style={styles.doneButton} 
@@ -221,6 +226,25 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     color: "#000",
+  },
+  pointsContainer: {
+    position: "absolute",
+    top: 20,
+    left: 20,
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  pointsLabel: {
+    fontSize: 12,
+    color: "#fff",
+    opacity: 0.8,
+  },
+  pointsValue: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#fff",
   },
   doneButton: {
     position: "absolute",
